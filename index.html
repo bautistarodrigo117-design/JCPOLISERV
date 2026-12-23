@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora de Servicio Realizado y Supervisado — JC POLISERV</title>
+  <style>
+    :root {
+      --primary: #1b4332;
+      --primary-light: #2d6a4f;
+      --accent: #74c69d;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    .status-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      font-weight: bold;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px 0;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      border-bottom-color: var(--card);
+      color: var(--primary);
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto 36px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0 8px 8px 8px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .hidden { display: none !important; }
+
+    /* Encabezado tipo bitácora oficial */
+    .doc-header {
+      display: grid;
+      grid-template-columns: 160px 1fr 160px;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .brand-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .brand-logo {
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--primary-light);
+      font-weight: bold;
+      margin-top: 2px;
+    }
+    .title-box {
+      text-align: center;
+    }
+    .title-box h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: var(--primary);
+    }
+    .title-box p {
+      margin: 2px 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: bold;
+    }
+    .mcf-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      background: #f8fafc;
+    }
+    .mcf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+    }
+    .mcf-row input {
+      width: 95px;
+      padding: 2px 5px;
+      font-size: 12px;
+    }
+
+    /* Buscador de 153 clientes */
+    .client-lookup {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .client-lookup label {
+      display: block;
+      font-weight: bold;
+      font-size: 13px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .lookup-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lookup-row input, .lookup-row select {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .field input, .field textarea, .field select {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    table.concepts {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    table.concepts th, table.concepts td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+    }
+    table.concepts th {
+      background: #e2e8f0;
+      color: var(--text);
+      font-size: 12px;
+    }
+    table.concepts input {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .legal-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #334155;
+      margin: 12px 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .sig-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: #fff;
+    }
+    .sig-card canvas {
+      width: 100%;
+      height: 120px;
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      background: #fafafa;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sig-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .toast {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .toast.ok { background: #dcfce7; color: #166534; }
+    .toast.warn { background: #fef9c3; color: #854d0e; }
+
+    table.hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    table.hist-table th, table.hist-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+    table.hist-table th { background: #f1f5f9; }
+
+    @media print {
+      .topbar, .nav-tabs, .client-lookup, .actions-bar, .no-print, .sig-actions {
+        display: none !important;
+      }
+      body, .container {
+        background: #fff;
+        border: none;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>JC POLISERV — BITÁCORA DE SERVICIO REALIZADO Y SUPERVISADO</h1>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span id="connStatus" class="status-pill">Verificando red...</span>
+      <span id="pendingBadge" class="status-pill">Pendientes: 0</span>
+    </div>
+  </header>
+
+  <div class="nav-tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('formTab', this)">Captura de Bitácora</button>
+    <button class="tab-btn" onclick="switchTab('histTab', this)">Historial y Sincronización</button>
+  </div>
+
+  <main class="container">
+    <section id="formTab">
+      <div class="doc-header">
+        <div class="brand-box">
+          <div class="brand-logo">JC POLISERV</div>
+          <div class="brand-sub">LIMPIEZA ECOLÓGICA</div>
+        </div>
+        <div class="title-box">
+          <h2>BITÁCORA <input id="folio" type="text" value="0389/2026" style="width:110px; font-weight:bold; text-align:center; padding:2px 6px;" /> DE SERVICIO REALIZADO Y SUPERVISADO</h2>
+          <p>AUTORIZADO POR PEMEX</p>
+          <p>CLAVE GH: <input id="clave_pemex" type="text" value="PRX-GVES-SAFP-0461/2008" style="width:210px; font-weight:bold; text-align:center; padding:2px 6px;" /></p>
+        </div>
+        <div class="mcf-box">
+          <div class="mcf-row"><label for="m_val"><strong>M=</strong></label><input id="m_val" type="text" /></div>
+          <div class="mcf-row"><label for="c_val"><strong>C=</strong></label><input id="c_val" type="text" /></div>
+          <div class="mcf-row"><label for="f_val"><strong>F=</strong></label><input id="f_val" type="text" /></div>
+        </div>
+      </div>
+
+      <!-- BUSCADOR DE LOS 153 CLIENTES VIGENTES -->
+      <div class="client-lookup no-print">
+        <label for="buscador_cliente">Buscar Cliente / Estación de Servicio (Catálogo de 153 clientes vigentes)</label>
+        <div class="lookup-row">
+          <input id="buscador_cliente" type="text" placeholder="Escribe E.S., permiso CRE, RFC, razón social, nombre comercial o grupo..." oninput="filtrarClientes()" />
+          <select id="selector_cliente" onchange="aplicarClienteSeleccionado()">
+            <option value="">-- Selecciona un cliente o estación --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="no_es">No. de E.S.</label>
+          <input id="no_es" type="text" value="ES. 2263" />
+        </div>
+        <div class="field">
+          <label for="permiso_cre">Permiso CRE</label>
+          <input id="permiso_cre" type="text" value="PL/6428/EXP/ES/2015" />
+        </div>
+        <div class="field">
+          <label for="fecha">Fecha de Servicio</label>
+          <input id="fecha" type="text" value="MARTES 20 DE OCTUBRE DEL 2026" />
+        </div>
+        <div class="field">
+          <label for="rfc">R.F.C.</label>
+          <input id="rfc" type="text" value="COR180706EDA" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="razon_social">Razón Social</label>
+          <input id="razon_social" type="text" value="CORPOE, S.A. DE C.V." />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="domicilio">Domicilio</label>
+          <input id="domicilio" type="text" value="CARRETERA SAN LUIS RIO VERDE KM 1 COL. UNIDAD PONCIANO ARRIAGA" />
+        </div>
+        <div class="field">
+          <label for="ciudad">Ciudad / C.P.</label>
+          <input id="ciudad" type="text" value="SOLEDAD DE GRACIANO SANCHEZ, S.L.P. C.P. 78436" />
+        </div>
+        <div class="field">
+          <label for="telefonos">Teléfonos</label>
+          <input id="telefonos" type="text" value="8186847" />
+        </div>
+        <div class="field">
+          <label for="persona_responsable">Persona Responsable</label>
+          <input id="persona_responsable" type="text" value="FEDERICO GAYTAN JIMENEZ" />
+        </div>
+        <div class="field">
+          <label for="cargo">Cargo</label>
+          <input id="cargo" type="text" value="GERENTE DE ESTACION" />
+        </div>
+      </div>
+
+      <p style="font-size:12.5px; font-weight:bold; margin: 10px 0 6px;">
+        POR ESTE MEDIO SE HACE CONSTAR QUE SE HA REALIZADO LA LIMPIEZA ECOLÓGICA DE LO SIGUIENTE:
+      </p>
+
+      <table class="concepts" id="tablaConceptos">
+        <thead>
+          <tr>
+            <th style="width:38%;">CONCEPTO</th>
+            <th style="width:20%;">CANTIDAD</th>
+            <th style="width:42%;">OBSERVACIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TAMBOS RECOLECTADOS</strong></td>
+            <td><input type="text" class="cant-input" placeholder="Cantidad" /></td>
+            <td><input type="text" class="obs-input" placeholder="Observaciones" /></td>
+          </tr>
+          <tr>
+            <td><strong>TAMBOS DE BOTES DE ACEITE VACIOS</strong></td>
+            <td><input type="text" class="cant-input" placeholder="Cantidad" /></td>
+            <td><input type="text" class="obs-input" placeholder="Observaciones" /></td>
+          </tr>
+          <tr>
+            <td><strong>OTROS</strong></td>
+            <td><input type="text" class="cant-input" placeholder="Cantidad" /></td>
+            <td><input type="text" class="obs-input" placeholder="Observaciones" /></td>
+          </tr>
+          <tr>
+            <td><strong>OTROS</strong></td>
+            <td><input type="text" class="cant-input" placeholder="Cantidad" /></td>
+            <td><input type="text" class="obs-input" placeholder="Observaciones" /></td>
+          </tr>
+          <tr>
+            <td><strong>O T R O S:</strong></td>
+            <td><input type="text" class="cant-input" placeholder="Cantidad" /></td>
+            <td><input type="text" class="obs-input" placeholder="Observaciones" /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="no-print" style="margin-bottom:10px;">
+        <button type="button" class="btn-secondary btn-sm" onclick="agregarFilaConcepto()">+ Agregar otro concepto</button>
+      </div>
+
+      <div class="legal-box">
+        LOS TAMBOS SON DE RESIDUOS DE LODOS DE HIDROCARBUROS, MISMOS QUE ESTARAN SELLADOS Y CERRADOS BAJO CUSTODIA, HASTA LA RECOLECCION Y DESTINO FINAL QUE REALIZA LA EMPRESA. ESTOY A SUS ÓRDENES. JC POLISERV.
+      </div>
+
+      <div class="sig-grid">
+        <div class="sig-card">
+          <div style="font-size:12px; font-weight:bold; margin-bottom:4px;">DE CONFORMIDAD — C.P. JUAN CORTES ALVAREZ</div>
+          <canvas id="sigPoliserv"></canvas>
+          <div class="sig-actions">
+            <span>juancortesa05@yahoo.com.mx</span>
+            <button type="button" class="btn-secondary btn-sm" onclick="limpiarFirma('sigPoliserv')">Limpiar</button>
+          </div>
+        </div>
+        <div class="sig-card">
+          <div style="font-size:12px; font-weight:bold; margin-bottom:4px;">FIRMA DEL CLIENTE / RESPONSABLE DE ESTACIÓN</div>
+          <canvas id="sigCliente"></canvas>
+          <div class="sig-actions">
+            <span>Conformidad del servicio</span>
+            <button type="button" class="btn-secondary btn-sm" onclick="limpiarFirma('sigCliente')">Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legal-box">
+        ESTIMADO CLIENTE: FAVOR DE REVISAR EL TRABAJO REALIZADO, UNA VEZ TERMINADO Y HAYA FIRMADO BITÁCORA, ESTÁ CONFIRMANDO QUE EL SERVICIO ES DE SU ENTERA SATISFACCIÓN, SI SURGE ALGÚN OTRO IMPREVISTO GENERA CARGO ADICIONAL. POR SU ATENCIÓN GRACIAS!!<br/>
+        <strong>OFICINA JC POLISERV:</strong> Calle Lope de Vega No. 171 Colonia Jardines del Estadio, San Luis Potosí, S.L.P. C.P. 78280 | Tel. celular: 44 41 85 47 74 | Oficina: 44 48 16 04 46 | Email: juancortesa05@yahoo.com.mx
+      </div>
+
+      <div class="grid-2">
+        <div class="field" style="grid-column: span 2;">
+          <label for="observaciones_generales">Observaciones Generales / Parte Posterior</label>
+          <textarea id="observaciones_generales" rows="3" placeholder="Anota observaciones adicionales del servicio..."></textarea>
+        </div>
+        <div class="field no-print">
+          <label for="foto_evidencia">Evidencia Fotográfica (Cámara / Archivo)</label>
+          <input id="foto_evidencia" type="file" accept="image/*" capture="environment" onchange="previsualizarFoto(event)" />
+        </div>
+        <div class="field">
+          <label>Firma / Nombre al Reverso</label>
+          <div class="sig-card" style="padding:6px;">
+            <canvas id="sigReverso" style="height:85px;"></canvas>
+            <div class="sig-actions">
+              <span>Reverso</span>
+              <button type="button" class="btn-secondary btn-sm" onclick="limpiarFirma('sigReverso')">Limpiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="previewFotoBox" class="hidden" style="margin:10px 0;">
+        <img id="previewFotoImg" alt="Evidencia fotográfica" style="max-height:180px; border-radius:6px; border:1px solid var(--border);" />
+      </div>
+
+      <div class="field no-print" style="margin-top:10px;">
+        <label for="apps_script_url">URL de Google Apps Script (conexión a BD_Operaciones_Residuos)</label>
+        <input id="apps_script_url" type="text" placeholder="https://script.google.com/macros/s/TU_ID_AQUI/exec" />
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn-primary" onclick="guardarBitacora()">Guardar y Enviar a Google Sheets</button>
+        <button type="button" class="btn-success" onclick="sincronizarPendientes()">Sincronizar Pendientes</button>
+        <button type="button" class="btn-secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button type="button" class="btn-secondary" onclick="limpiarFormulario()">Nueva Bitácora</button>
+      </div>
+
+      <div id="toastBox" class="toast hidden"></div>
+    </section>
+
+    <section id="histTab" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h3 style="margin:0;">Registros Guardados en este Dispositivo</h3>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-success btn-sm" onclick="sincronizarPendientes()">Reenviar Pendientes a Sheets</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="exportarCSV()">Exportar CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="hist-table" id="histTable">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>No. E.S.</th>
+              <th>Razón Social</th>
+              <th>Estado Envío</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CLIENTES_VIGENTES = [{"id": "CLI-001", "cre": "PL/4274/EXP/ES/2015", "es": "9472", "razon": "AGENCIA DE COMBUSTIBLES Y LUBRICANTES EL MORRO SA DE CV", "rfc": "ACL060525EQ8", "islas": "4", "comercial": "El Morro", "grupo": "ATH", "direccion": "Valentín Amador # 500 Col. El Morro, C.P. 78434, Soledad de Graciano Sánchez, S.L.P", "telefono": "", "normatividad": "auxiliar.normatividad@athorganizacion.mx"}, {"id": "CLI-002", "cre": "PL/1068/EXP/ES/2015", "es": "11553", "razon": "NX LA PAZ S.A DE C.V.", "rfc": "NPA090803AM4", "islas": "6", "comercial": "NX LA PAZ", "grupo": "ATH", "direccion": "Carretera Querétaro-San Luis Potosí, KM 87.740 Col. San luis de la Paz Centro, C.P. 37900, San Luis de la Paz, Guanajuato", "telefono": "", "normatividad": "auxiliar.normatividad@athorganizacion.mx"}, {"id": "CLI-003", "cre": "PL/23811/EXP/ES/2021", "es": "", "razon": "SERVICIO EL LEONCITO SA DE CV", "rfc": "SLE0008119V5", "islas": "3", "comercial": "Los Reyes", "grupo": "ATH", "direccion": "Prolongación Hidalgo No. 181-B Col. Granadillas, C.P. 79500, Villa de Reyes, S.L.P", "telefono": "", "normatividad": "slpaz@gasomax.com.mx"}, {"id": "CLI-004", "cre": "PL/19311/EXP/ES/2016", "es": "13060", "razon": "SERVICIO EL LEONCITO SA DE CV", "rfc": "SLE0008119V5", "islas": "6", "comercial": "Libertad", "grupo": "ATH", "direccion": "Carretera Federal 70 SLP-RIO VERDE  #684 Col. Rancho la Libertad  C.P.78394  VILLA DE POZOS, S.L.P.", "telefono": "", "normatividad": "auxiliar.normatividad@athorganizacion.mx"}, {"id": "CLI-005", "cre": "PL/5729/EXP/ES/2015", "es": "6678", "razon": "SERVICIO EL LEONCITO SA DE CV", "rfc": "SLE0008119V5", "islas": "8", "comercial": "La Estacion", "grupo": "ATH", "direccion": "Carr. Fed 57 S.L.P.- Matehuala KM 53+900 Lado Pte S/C, C.P. 78960, Villa Hidalgo, San Luis Potosí", "telefono": "", "normatividad": "RECEPCION.GUERRA@GASOMAX.COM.MX"}, {"id": "CLI-006", "cre": "PL/3272/EXP/ES/2015", "es": "5121", "razon": "COMBUSTIBLES DE SAN LUIS SA DE CV", "rfc": "CSL950912N59", "islas": "5", "comercial": "Boulevard (salvador Nava)", "grupo": "AVI-CEN", "direccion": "Av. Salvador Nava Martínez #1639-2 Col. General I Martinez C.P. 78360, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-007", "cre": "PL/3270/EXP/ES/2015", "es": "5191", "razon": "COMBUSTIBLES DE SAN LUIS SA DE CV", "rfc": "CSL950912N59", "islas": "3", "comercial": "Rutilo", "grupo": "AVI-CEN", "direccion": "Rutilo Torres #805 Col. Esmeralda, C.P. 78399, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-008", "cre": "PL/3277/EXP/ES/2015", "es": "6772", "razon": "COMBUSTIBLES DE SAN LUIS SA DE CV", "rfc": "CSL950912N59", "islas": "2", "comercial": "Juan de dios Peza", "grupo": "AVI-CEN", "direccion": "Juan de Dios Peza #600 Col. San Juan de Guadalupe, C.P. 78350, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-009", "cre": "PL/19355/EXP/ES/2016", "es": "12954", "razon": "GASOLINERA JOSE DE GALVEZ SA DE CV", "rfc": "GJG140526MLA", "islas": "3", "comercial": "Car wash", "grupo": "AVI-CEN", "direccion": "AV. Tecnológico #401 Privada José de Gálvez Col Reforma C.P. 78436, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-010", "cre": "PL/3262/EXP/ES/2015", "es": "3885", "razon": "SERVICIO DIAGONAL SA DE CV", "rfc": "SDI980617KZ9", "islas": "5", "comercial": "Fte. A la Unidad admtiva.", "grupo": "AVI-CEN", "direccion": "AV. Juárez #1490 Col. Villa Rica C.P. 78358, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-011", "cre": "PL/20929/EXP/ES/2018", "es": "13552", "razon": "SERVICIO EJE 102 SA DE CV", "rfc": "SEC140526657", "islas": "4", "comercial": "Eje 102", "grupo": "AVI-CEN", "direccion": "AV. Industrias #202, Esq. Eje 102 Col. Industrial San Luis C.P.78395, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-012", "cre": "PL/3266/EXP/ES/2015", "es": "8580", "razon": "SERVICIO INDUSTRIAS, SA DE CV", "rfc": "SIN980130F57", "islas": "2", "comercial": "Simon Diaz", "grupo": "AVI-CEN", "direccion": "Simón Diaz #31137-1 Col. Rinconada de los Olivos C.P.78389, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "grupogasolinero.avi.cen@hotmail.com"}, {"id": "CLI-013", "cre": "", "es": "", "razon": "Caterpillar", "rfc": "", "islas": "", "comercial": "Logistic II", "grupo": "Caterpillar", "direccion": "", "telefono": "", "normatividad": ""}, {"id": "CLI-014", "cre": "PL/6868/EXP/ES/2015", "es": "E12365", "razon": "COMBURED SA DE CV  (La Virgen)", "rfc": "COM071220BU9", "islas": "6", "comercial": "Mobil La  Virgen", "grupo": "COMBURED", "direccion": "Anillo Periférico KM 20 + 100 No. 5780, Fracc. Rivera, Soledad de Graciano Sánchez, S.L.P. C.P.78430.", "telefono": "444 166 3821", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-015", "cre": "PL/21059/EXP/ES/2018", "es": "E00000", "razon": "COMBURED SA DE CV  (Mobil Lomas)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil Lomas", "grupo": "COMBURED", "direccion": "Blvd. Antonio Rocha Cordero No. 357, Desarrollo del Pedregal, San Luis Potosí, S.L.P. C.P.78295.", "telefono": "444 535 4956", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-016", "cre": "PL/19327/EXP/ES/2016", "es": "E13072", "razon": "COMBURED SA DE CV  (Portezuelo)", "rfc": "COM071220BU9", "islas": "2", "comercial": "Mobil Portezuelo", "grupo": "COMBURED", "direccion": "Camino a Portezuelo No. 10, Portezuelo, Cerro de San Pedro, S.L.P. C.P.78440.", "telefono": "", "normatividad": "laurab@gasored.com"}, {"id": "CLI-017", "cre": "PL/6495/EXP/ES/2015", "es": "E04476", "razon": "COMBURED SA DE CV  (Venado I)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil Venado 1", "grupo": "COMBURED", "direccion": "Carr. Venado-Moctezuma KM150 S/C, Venado S.L.P. C.P.78920.", "telefono": "486 854 6771", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-018", "cre": "PL/6580/EXP/ES/2015", "es": "E09983", "razon": "COMBURED SA DE CV  (Venado II)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil Venado 2", "grupo": "COMBURED", "direccion": "Prol. Zaragoza No. 300, Cerro Blanco, Venado, S.L.P. C.P.78934.", "telefono": "486 854 6771", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-019", "cre": "PL/6995/EXP/ES/2015", "es": "E03746", "razon": "COMBURED SA DE CV (Auto Servicio del Potosí)", "rfc": "COM071220BU9", "islas": "6", "comercial": "Mobil Periférico Rio-Verde", "grupo": "COMBURED", "direccion": "Carr. San Luis-Ríoverde Km 257+900 Norte SN. Col. San Pedro, Soledad de G.S., S.L.P. C.P.78438", "telefono": "444 830 8718", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-020", "cre": "PL/6438/EXP/ES/2015", "es": "E02297", "razon": "COMBURED SA DE CV (Capri Matehuala)", "rfc": "COM071220BU9", "islas": "4", "comercial": "Mobil Capri (Matehuala)", "grupo": "COMBURED", "direccion": "Carretera - Matehuala Saltillo Km 5.5, Matehuala, S.L.P. C.P.78700", "telefono": "488 882 3544", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-021", "cre": "PL/7522/EXP/ES/2015", "es": "E05996", "razon": "COMBURED SA DE CV (charcas)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil Charcas", "grupo": "COMBURED", "direccion": "Carretera Charcas-Venado no 120 Col Centro  Charcas, San Luis Potosi. C.P.78570", "telefono": "486 852 1553", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-022", "cre": "PL/6521/EXP/ES/2015", "es": "E07238", "razon": "COMBURED SA DE CV (Galeana)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil Galeana", "grupo": "COMBURED", "direccion": "Carr. Linares-Galeana Km 2 Las Cordelas Santa RIta, N.L.. C.P.67850.", "telefono": "826 213 1150", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-023", "cre": "PL/6519/EXP/ES/2015", "es": "E05684", "razon": "COMBURED SA DE CV (La Feria)", "rfc": "COM071220BU9", "islas": "12", "comercial": "Mobil La Feria", "grupo": "COMBURED", "direccion": "Periférico Sur KM. 10, El Aguaje 2000, San Luis Potosí, S.L.P.  C.P.78398", "telefono": "444 842 6575", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-024", "cre": "PL/6571/EXP/ES/2015", "es": "E08024", "razon": "COMBURED SA DE CV (Maíz II)", "rfc": "COM071220BU9", "islas": "2", "comercial": "Mobil Maíz 2", "grupo": "COMBURED", "direccion": "Prol. Blvd, Miguel Barragán No. 39, Col. Las Alazanas, Cd. del Maíz, S.L.P. C.P.67850.", "telefono": "482 102 3747", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-025", "cre": "PL/6878/EXP/ES/2015", "es": "E11106", "razon": "COMBURED SA DE CV (Mobil Estadio)", "rfc": "COM071220BU9", "islas": "4", "comercial": "Mobil Estadio", "grupo": "COMBURED", "direccion": "Sircono 1090, Fracc. Valle Dorado, San Luis Potosí, S.L.P C.P.78399", "telefono": "444 100 1018", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-026", "cre": "PL/6572/EXP/ES/2015", "es": "E08595", "razon": "COMBURED SA DE CV (Peotillos)", "rfc": "COM071220BU9", "islas": "6", "comercial": "Mobil Peotillos", "grupo": "COMBURED", "direccion": "Carr. 57 Km 64+400 SN, Villa Hidalgo, S.L.P. C.P.78960", "telefono": "444 447 9086", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-027", "cre": "PL/7092/EXP/ES/2015", "es": "E02888", "razon": "COMBURED SA DE CV (Quijote)", "rfc": "COM071220BU9", "islas": "12", "comercial": "Mobil (Carr.57 e Idust.)", "grupo": "COMBURED", "direccion": "Carr. Central km 420 Col. Zona Industrial C.P. 78395, San Luis Potosí, S.L.P", "telefono": "444 822 6405", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-028", "cre": "PL/8310/EXP/ES/2015", "es": "E12662", "razon": "COMBURED SA DE CV (San Pedro)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil San Pedro", "grupo": "COMBURED", "direccion": "Av. San Pedro No. 1692, Col. San Francisco, Soledad de Graciano Sánchez, S.L.P. C.P.78435", "telefono": "444 854 2912", "normatividad": "laurab@gasored.com"}, {"id": "CLI-029", "cre": "PL/4409/EXP/ES/2015", "es": "E02309", "razon": "COMBURED SA DE CV (VILLA HIDALGO)", "rfc": "COM071220BU9", "islas": "6", "comercial": "Mobil Villa Hidalgo", "grupo": "COMBURED", "direccion": "Carr. México-Piedras Negras KM 473+860 S/C, Villa Hidalgo, S.L.P. C.P.78960.", "telefono": "486 855 2306", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-030", "cre": "PL/6527/EXP/ES/2015", "es": "E04643", "razon": "COMBURED SA DE CV(Maíz I)", "rfc": "COM071220BU9", "islas": "3", "comercial": "Mobil Maíz 1", "grupo": "COMBURED", "direccion": "Carr. Tampico-Barra Navidad. KM 111+500, Cd. del Maíz, S.L.P. C.P.79300", "telefono": "444 380 5292", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-031", "cre": "PL/6911/EXP/ES/2015", "es": "E07529", "razon": "CORPOE SA DE CV  (Santo Domingo)", "rfc": "COR180706EDA", "islas": "2", "comercial": "Mobil Sto. Domingo", "grupo": "COMBURED", "direccion": "Carr. a Sta. Matilde Km 0+400 S/N Col. Centro, Santo Domingo, S.L.P. C.P.78630.", "telefono": "444 447 9178", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-032", "cre": "PL/1573/EXP/ES/2015", "es": "E02288", "razon": "CORPOE SA DE CV (San Luis de la Paz)", "rfc": "COR180706EDA", "islas": "6", "comercial": "San Luis de La Paz", "grupo": "COMBURED", "direccion": "Carr. Constitución-San Luis de la paz con Dolores Hidalgo S/C C.P. 37900, San Luis de la Paz, Guanajuato", "telefono": "800 736 3900", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-033", "cre": "PL/6428/EXP/ES/2015", "es": "E02263", "razon": "CORPOE SA DE CV (Tec. Regional)", "rfc": "COR180706EDA", "islas": "8", "comercial": "Mobil Tec. Regional", "grupo": "COMBURED", "direccion": "Carr.San Luis- Río Verde Km 1, Col. Unidad Ponciano Arriaga, C.P. 78437 Soledad de Graciano Sanchez, S.L.P.", "telefono": "444 818 6847", "normatividad": "laurab@gasored.com"}, {"id": "CLI-034", "cre": "PL/7087/EXP/ES/2015", "es": "E06718", "razon": "CORPOE SA DE CV (Vergeles)", "rfc": "COR180706EDA", "islas": "5", "comercial": "Mobil Vergeles", "grupo": "COMBURED", "direccion": "Periférico Poniente 759, Col. La loma de Santiago Los Vergeles, San Luis Potosí, S.L.P. C.P.78110.", "telefono": "444 823 5896", "normatividad": "laurab@gasored.com"}, {"id": "CLI-035", "cre": "PL/6992/EXP/ES/2015", "es": "E04691", "razon": "CORPOE SA DE CV (Villa de Reyes)", "rfc": "COR180706EDA", "islas": "6", "comercial": "Mobil Villa de Reyes", "grupo": "COMBURED", "direccion": "Libramiento Oriente 32, Col. Barrio de México, Villa de Reyes, S.L.P. C.P.79500.", "telefono": "485 861 0193", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-036", "cre": "PL/13586/EXP/ES/2016", "es": "E12803", "razon": "CORPOE SA DE CV(ROVOL)", "rfc": "COR180706EDA", "islas": "4", "comercial": "Mobil Seminario", "grupo": "COMBURED", "direccion": "Avenida Benito Juarez No. 3305 Villa de Pozos, S.L.P. C.P. 78421", "telefono": "444 799 06 54", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-037", "cre": "PL/6989/EXP/ES/2015", "es": "E05059", "razon": "CORPOE SA DE CV(SUPER SERVICIO BOULEVARD)", "rfc": "COR180706EDA", "islas": "3", "comercial": "Mobil Plaza el Dorado", "grupo": "COMBURED", "direccion": "Nereo Rodríguez Barragán 450, Col. Del Valle, San Luis Potosí, S.L.P. C.P. 78200.", "telefono": "444 833 0877", "normatividad": "laurab@gasored.com"}, {"id": "CLI-038", "cre": "PL/6437/EXP/ES/2015", "es": "E02732", "razon": "ECHENIQUE HERMANOS SA DE CV", "rfc": "EHE671216JB8", "islas": "8", "comercial": "Mobil Tangamanga II", "grupo": "COMBURED", "direccion": "Fray Diego de la Magdalena 150, Barrio de Santiago, San Luis Potosí, S.L.P. C.P.78049.", "telefono": "444 812 3250", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-039", "cre": "PL/6920/EXP/ES/2015", "es": "E07033", "razon": "ECHENIQUE HERMANOS SA DE CV (CORPOE)", "rfc": "EHE671216JB8", "islas": "3", "comercial": "Mobil Las Vías", "grupo": "COMBURED", "direccion": "Fray Diego de la Magdalena 159, Barrio de Santiago, San Luis Potosí, S.L.P. C.P.78049 .", "telefono": "444.814.1131", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-040", "cre": "PL/6910/EXP/ES/2015", "es": "E10490", "razon": "ESTACION MORALES SAUCITO SA DE CV", "rfc": "EMS070102NC9", "islas": "2", "comercial": "Mobil Morales", "grupo": "COMBURED", "direccion": "Av. Morales Saucito No. 2425, Col. Valles del campestre , San Luis Potosí, S.L.P. C.P.78180.", "telefono": "444 841 2482", "normatividad": "laurab@gasored.com"}, {"id": "CLI-041", "cre": "PL/7108/EXP/ES/2015", "es": "4904", "razon": "Grupo de Servicios Jateño SA de CV", "rfc": "GSJ981217SX6", "islas": "6", "comercial": "JATEÑO GLORIETA", "grupo": "COMBURED", "direccion": "Carretera Matehuala Cedral No.902 , Col. Centro C.P.78700, Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-042", "cre": "PL/24117/EXP/ES/2022", "es": "E14171", "razon": "GRUPO GASOLINERO TEHE SA DE RL DE CV (Rayón)", "rfc": "GGT1409104H3", "islas": "3", "comercial": "Mobil Rayón", "grupo": "COMBURED", "direccion": "Altamirano 145 , Colonia Barrio de San Juan , Rayón, S.L.P . C.P. 79740", "telefono": "487 688 1871", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-043", "cre": "PL/19761/EXP/ES/2016", "es": "E12948", "razon": "GRUPO GASOLINERO TEHE SA DE RL DE CV (Rioverde)", "rfc": "GGT1409104H3", "islas": "2", "comercial": "Mobil Blv. Universitario", "grupo": "COMBURED", "direccion": "Boulevard Universitario No. 800 S/C Puente del Carmen, Rio Verde, S.L.P. C.P.79617.", "telefono": "487 688 0083", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-044", "cre": "PL/7112/EXP/ES/2015", "es": "9450", "razon": "Jateño 57  SA DE CV", "rfc": "JCS060523L47", "islas": "4", "comercial": "", "grupo": "COMBURED", "direccion": "Carr. 57 KM 1.410 S/N Col. Centro C.P.78700 Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-045", "cre": "PL/7115/EXP/ES/2015", "es": "10612", "razon": "JATEÑO EN LA ESCONDIDA SA DE CV", "rfc": "JES061012DR4", "islas": "2", "comercial": "", "grupo": "COMBURED", "direccion": "Alfonso Martinez Dominguez #10 Col. El Realito(La Parrita) C.P.67944 , Aramberri, Nuevo Leon", "telefono": "", "normatividad": ""}, {"id": "CLI-046", "cre": "PL/7111/EXP/ES/2015", "es": "E06749", "razon": "JATEÑO EN LOS MEDINA SA DE CV", "rfc": "JME0008301H8", "islas": "5", "comercial": "Jateño", "grupo": "COMBURED", "direccion": "Carr. 57 KM 51+50, Tramo Matehuala-Saltillo, Col. Ejido Los Medina, DR. Arroyo Nuevo Leon C.P.67920.", "telefono": "444 447 9014", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-047", "cre": "PL/7113/EXP/ES/2015", "es": "7528", "razon": "JATEÑO ORIENTE SA DE CV", "rfc": "JOR011024QA2", "islas": "3", "comercial": "", "grupo": "COMBURED", "direccion": "Prolongacion Matamoros #1101 Col. Republica C.P.78740, Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-048", "cre": "PL/6993/EXP/ES/2015", "es": "E03809", "razon": "PARADOR TURISTICO DEL  ALTIPLANO SA DE CV", "rfc": "PTA910214MP0", "islas": "4", "comercial": "Parador del Altiplano 1", "grupo": "COMBURED", "direccion": "CARR 57 KM 100  Ejido Charco Cercado CP78880 Guadalcazar, S.L.P.", "telefono": "", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-049", "cre": "PL/7091/EXP/ES/2015", "es": "E11996", "razon": "PARADOR TURISTICO DEL  ALTIPLANO SA DE CV", "rfc": "PTA910214MP0", "islas": "6", "comercial": "Mobil Parador del Altiplano II", "grupo": "COMBURED", "direccion": "Carretera 57 Tramo San Luis Potosi-Matehuala KM100  S/N S/C C.P. 78880 Guadalcazar, S.L.P.", "telefono": "", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-050", "cre": "PL/6913/EXP/ES/2015", "es": "E10241", "razon": "SERVICIO ACCESO NORTE SA DE CV (Mobil)", "rfc": "SAN070102PK7", "islas": "3", "comercial": "Mobil Acceso Norte", "grupo": "COMBURED", "direccion": "AV. Acceso Norte  441, Fracc. San Jorge, Soledad de Graciano Sánchez, S.L.P. C.P.78433.", "telefono": "444 810 4506", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-051", "cre": "PL/6787/EXP/ES/2015", "es": "E06679", "razon": "SERVICIO JMS SA DE CV", "rfc": "SJM990524KSA", "islas": "8", "comercial": "Mobil La  pila", "grupo": "COMBURED", "direccion": "Carr. 57 KM 185 La Pila, San Luis Potosí, S.L.P. C.P.78422.", "telefono": "444 799 7047", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-052", "cre": "PL/4384/EXP/ES/2015", "es": "E09689", "razon": "SERVICIO SAN MARTIN VIC. SA DE CV", "rfc": "SSM080823VD4", "islas": "2", "comercial": "San Martin Vic.", "grupo": "COMBURED", "direccion": "Justo Sierra #26, Co. Barrio  los Cues. C.P.79950, Chalchicuatla, S.L.P.", "telefono": "", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-053", "cre": "PL/6919/EXP/ES/2015", "es": "E08063", "razon": "SERVICIO TIERRA NUEVA SA DE CV", "rfc": "STN001128PH6", "islas": "2", "comercial": "Mobil Tierra Nueva", "grupo": "COMBURED", "direccion": "Camino a Tierra Nueva Km 7+200 , Tierra Nueva, S.L.P. C.P.79590", "telefono": "485 797 9937", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-054", "cre": "PL/6997/EXP/ES/2015", "es": "E03542", "razon": "SUANA SA DE CV", "rfc": "SUA801006K16", "islas": "6", "comercial": "Mobil Aeropuerto", "grupo": "COMBURED", "direccion": "Carr. Matehuala KM 7+390 Col. El zapote, Soledad de G.S.,  S.L.P. C.P.78430.", "telefono": "444 831 2294", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-055", "cre": "PL/11277/EXP/ES/2015", "es": "E02276", "razon": "SUPER ESTACION DE ALBA SA DE CV", "rfc": "SEA691201RY0", "islas": "6", "comercial": "Mobil Muñoz", "grupo": "COMBURED", "direccion": "Av Prolongacion Muñoz No. 401, Col.Muñoz 1a. Secc, San Luis Potosí, S.L.P. C.P.78165", "telefono": "444.813.3995", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-056", "cre": "PL/6916/EXP/ES/2015", "es": "E08379", "razon": "SUPER SERVICIO CLOUTHIER SA DE CV", "rfc": "SSC020306DY6", "islas": "4", "comercial": "Mobil Clouthier", "grupo": "COMBURED", "direccion": "Av. Himno Nacional 1901, Fraccionamiento Tangamanga, 78269 San Luis Potosí, S.L.P.", "telefono": "444 833 3427", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-057", "cre": "PL/6921/EXP/ES/2015", "es": "E05740", "razon": "SUPER SERVICIO JAPE SA DE CV", "rfc": "SSJ970905TQ1", "islas": "3", "comercial": "Mobil La Posada", "grupo": "COMBURED", "direccion": "Golfo de México 112, Fracc. Santa Fé, San Luis Potosí, S.L.P. C.P.78070.", "telefono": "444 818 1503", "normatividad": "laurab@gasored.com"}, {"id": "CLI-058", "cre": "PL/6439/EXP/ES/2015", "es": "E03305", "razon": "ULTRA SERVICIO ALAMEDA SA DE CV(Mobil)", "rfc": "USA961003TM8", "islas": "4", "comercial": "Mobil Alameda", "grupo": "COMBURED", "direccion": "Manuel José Othon 485, Col. Centro, San Luis Potosí, S.L.P. C.P.78000", "telefono": "444 814 7402", "normatividad": "sergioh@combured.com.mx"}, {"id": "CLI-059", "cre": "PL/25452/EXP/ES/2023", "es": "14056", "razon": "JATEÑO EN ESTACION CATORCE, S.A. DE C.V.", "rfc": "JEC061012CA4", "islas": "", "comercial": "La chona", "grupo": "COMBURED", "direccion": "Constitucion la Asencion  C.P.67950, La ascencion Nuevo Leon Mexico", "telefono": "", "normatividad": ""}, {"id": "CLI-060", "cre": "PL/8942/EXP/ES/2015", "es": "10453", "razon": "AEROGAS DE SAN LUIS", "rfc": "ASL0112182H9", "islas": "3", "comercial": "La Carreta", "grupo": "EUROGAS", "direccion": "Carr. 80 KM 30.300 Rancho Nuevo Guadalcázar,S.L.P. C.P.78895", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-061", "cre": "PL/3543/EXP/ES/2015", "es": "7960", "razon": "AEROGAS DE SAN LUIS", "rfc": "ASL0112182H9", "islas": "7", "comercial": "El Avion", "grupo": "EUROGAS", "direccion": "Carr. Matehuala KM 9 S/N, San Luis, 78430 Soledad de Graciano Sánchez, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-062", "cre": "PL/3529/EXP/ES/2015", "es": "6618", "razon": "EURO GAS DE SAN LUIS", "rfc": "ESL9811129X8", "islas": "6", "comercial": "Euro", "grupo": "EUROGAS", "direccion": "Carr. San Luis Potosí-México 2290, Industrias, 78399 San Luis, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-063", "cre": "PL/3504/EXP/ES/2015", "es": "11340", "razon": "EUROPITS (recolecoccion R.P.)", "rfc": "EUR0808215H7", "islas": "9", "comercial": "Pits", "grupo": "EUROGAS", "direccion": "Matehuala - San Luis Potosí S/N, La Tinaja, 78430 Barranca, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-064", "cre": "PL/8286/EXP/ES/2015", "es": "7742", "razon": "SERVICIO DEL MONTE SA DE CV", "rfc": "SMO020309NR2", "islas": "5", "comercial": "Del Monte", "grupo": "EUROGAS", "direccion": "Soledad de Graciano Sanchez, 78430 Soledad de Graciano Sánchez, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-065", "cre": "PL/5411/EXP/ES/2015", "es": "2304", "razon": "SERVICIO DEL MONTELONGO, SA DE CV", "rfc": "SMO930506GV3", "islas": "6", "comercial": "Montelongo", "grupo": "EUROGAS", "direccion": "Calle Vicente Guerrero 665, Soledad de Graciano Sanchez, 78430 Soledad de Graciano Sánchez, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-066", "cre": "PL/3563/EXP/ES/2015", "es": "2937", "razon": "SERVICIO SANTA MARIA DEL RIO", "rfc": "SSR760906L2A", "islas": "7", "comercial": "Santa 1", "grupo": "EUROGAS", "direccion": "740, Carretera México-Piedras Negras Kilómetro 377, Barrio de San Juan, 79560 Santa María del Río, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-067", "cre": "PL/3563/EXP/ES/2015", "es": "2937", "razon": "SERVICIO SANTA MARIA DEL RIO", "rfc": "SSR760906L2A", "islas": "6", "comercial": "La Hacienda", "grupo": "EUROGAS", "direccion": "San Luis Potosí - Santiago de Querétaro Km 155 + 200, Loma Bonita, 79560 Santa María del Río, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-068", "cre": "PL/24486/EXP/ES/2022", "es": "13835", "razon": "SERVICIOS POCA LUZ SA DE CV", "rfc": "SPL9612135F5", "islas": "7", "comercial": "Poca Luz", "grupo": "EUROGAS", "direccion": "Libramiento Flores Magon 485 Norte S/C Cedral, S.L.P.", "telefono": "", "normatividad": "normatividad2@grupoeuro.com.mx"}, {"id": "CLI-069", "cre": "PL/10856/EXP/ES/2015", "es": "9599", "razon": "SERVICIOS RODRIGUEZ EGUIA SA DE CV", "rfc": "SRE0310245S1", "islas": "6", "comercial": "Pocitos", "grupo": "EUROGAS", "direccion": "Carretera 57 Km. 145 S/C, 78800 Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-070", "cre": "G/24805/EXP/ES/FE/2023", "es": "", "razon": "ENERGIA AMBIENTAL VEHICULAR, S.A.P.I. DE C.V.", "rfc": "EAV1704254T6", "islas": "3", "comercial": "GASERA", "grupo": "HORMADI", "direccion": "Av. Revolución #1593 piso 3 Int. Oficina C, San Ángel, C.P. 01000, Álvaro Obregón, Ciudad de México", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-071", "cre": "PL/2057/EXP/ES/2015", "es": "7694", "razon": "Gonzalez Parra Raymundo", "rfc": "GOPR420315S5A", "islas": "3", "comercial": "Bocas", "grupo": "HORMADI", "direccion": "Manuel Palau #400 Bocas, San Luis Potosi, S.L.P. C.P. 78405", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-072", "cre": "PL/3725/EXP/ES/2015", "es": "6846", "razon": "JOSE LUIS MARTINEZ SANCHEZ", "rfc": "MASL540819HL5", "islas": "5", "comercial": "Cd. Fernandez", "grupo": "HORMADI", "direccion": "Hidalgo 7  3ER piso Col. Centro  Rio verde, San Luis Potosi C.P. 79610", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-073", "cre": "PL/2034/EXP/ES/2015", "es": "2279", "razon": "SERVICIO GUERRA HERMANOS", "rfc": "SGH7512268J4", "islas": "7", "comercial": "Gasolinera SanLuis", "grupo": "HORMADI", "direccion": "Carretera Central km 426 Col. Industrial Mexicana , San Luis Potosi, S.L.P  C.P.78309", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-074", "cre": "PL/19308/EXP/ES/2016", "es": "13026", "razon": "SERVICIO RELAMPAGO SA DE CV", "rfc": "SRE0101301RA", "islas": "5", "comercial": "Km 21", "grupo": "HORMADI", "direccion": "Carretera 57 Tramo San Luis Potosi-Matehuala KM 21+310 Lado Derecho, Candido Navarro  C.P. 78439 Soledad de Graciano Sanchez, S.L.P.", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-075", "cre": "PL/2659/EXP/ES/2015", "es": "10244", "razon": "SERVICIO RELAMPAGO SA DE CV", "rfc": "SRE0101301RA", "islas": "4", "comercial": "Villa de Arriaga", "grupo": "HORMADI", "direccion": "Carretera San Luis Potosi-Ojuelos km 58-440 C.P.78490, Villa de Arriaga, S.L.P.", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-076", "cre": "PL/2934/EXP/ES/2015", "es": "7004", "razon": "SERVICIO RELAMPAGO SA DE CV", "rfc": "SRE0101301RA", "islas": "6", "comercial": "Art. 123 el polvorin", "grupo": "HORMADI", "direccion": "Articulo 123 #100 Col.El Polvorin, Soledad de Graciano Sanchez, S.L.P. C.P.78436.", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-077", "cre": "PL/1724/EXP/ES/2015", "es": "5682", "razon": "SERVICIO TORNADO", "rfc": "STO980825RG1", "islas": "5", "comercial": "Periferico Norte", "grupo": "HORMADI", "direccion": "Periferico Norte #1355 Col. Sauzalito, C.P.78116, San Luis Potosi, S.L.P.", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-078", "cre": "PL/10663/EXP/ES/2015", "es": "10157", "razon": "SERVICIO TORNADO", "rfc": "STO980825RG1", "islas": "2", "comercial": "Rio Verde", "grupo": "HORMADI", "direccion": "Dr.Gama Silva No.725 Esq Ignacio Noyola Nieto Col. Centro Rio Verde,San Luis Potosi C.P. 79610.", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-079", "cre": "PL/2661/EXP/ES/2015", "es": "3000", "razon": "SERVICIO VILLA DE ARISTA SA DE CV", "rfc": "SVA040616IGA", "islas": "3", "comercial": "Arista", "grupo": "HORMADI", "direccion": "Carretera Arista Moctezuma Km 1, 78940 Villa de Arista, San Luis Potosí", "telefono": "", "normatividad": "normatividad@grupohormadi.com"}, {"id": "CLI-080", "cre": "PL/21997/EXP/ESA/2018", "es": "S/N", "razon": "AUTOBUSES LA PIEDAD, SA DE CV", "rfc": "API6609273E0", "islas": "1", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Av . Industrias #432, Col. Prados Glorieta C.P.78390 San Luis Potosi, S.L.P.", "telefono": "", "normatividad": "ca.galindo@flecha-amarilla.com"}, {"id": "CLI-081", "cre": "PL/6990/EXP/ES/2015", "es": "10513", "razon": "COMBUSTIBLES BARRIO 3 SA DE CV", "rfc": "CBT0804088W9", "islas": "3", "comercial": "El Refugio", "grupo": "INDEPENDIENTE", "direccion": "Prolongacion Centenario #612 Barrio Tercero El Refugio C.P.79660, Ciudad Fernandez, S.L.P", "telefono": "", "normatividad": "combar3@yahoo.com.mx"}, {"id": "CLI-082", "cre": "PL/19272/EXP/ES/2016", "es": "12936", "razon": "COMBUSTIBLES BARRIO 3 SA DE CV", "rfc": "CBT0804088W9", "islas": "2", "comercial": "Solano", "grupo": "INDEPENDIENTE", "direccion": "Camino Vecinal Asfaltado Km 3+770 Tramo San Pablo Ojo de Agua de Solano, Col. Ejido La Reforma C.P 79675 Ciudad Fernandez, S.L.P.", "telefono": "", "normatividad": "combar3@yahoo.com.mx"}, {"id": "CLI-083", "cre": "PL/9738/EXP/ES/2015", "es": "5735", "razon": "Combustibles y lubricantes Moctezuma", "rfc": "CLM131029225", "islas": "3", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera Moctezuma-Charcas S/N Col. Centro Moctezuma, San Luis Potosi C.P.78900", "telefono": "", "normatividad": "sofia_viera_moreno@hotmail.com"}, {"id": "CLI-084", "cre": "PL/20197/EXP/ES/2017", "es": "13409", "razon": "COPORATIVO GAESHA", "rfc": "CGA070423JG8", "islas": "6", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera San Luis Potosi-Matehuala km 23.5 Col. Candido Navarro, C.P.78432, Soledad de Graciano Sanchez, S.L.P", "telefono": "", "normatividad": "es13409@hotmail.com"}, {"id": "CLI-085", "cre": "PL/10384/DIS/OM/2015", "es": "ES0000", "razon": "DICOMIN SA DE CV", "rfc": "DIC180528AR2", "islas": "1", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera 57 km 185-A Co. Delegacion la Pila C.P. 78422, San Luis Potosi, S.L.P.", "telefono": "", "normatividad": "sandra.ferretiz@dicomim.com"}, {"id": "CLI-086", "cre": "PL/2541/EXP/ES/2015", "es": "10231", "razon": "GASOLINERA ISRAEL 57", "rfc": "GIC0804212P4", "islas": "5", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Av.Benito Juarez 1975 Col.Cumbres, San Luis Potosi, S.L.P. C.P. 78290", "telefono": "", "normatividad": "gasolinera57@hotmail.com"}, {"id": "CLI-087", "cre": "PL/2088/EXP/ES/2015", "es": "8288", "razon": "Grupo Servicios Ramirez Perales", "rfc": "GSR0304239H5", "islas": "4", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera Doctor Arroyo Matehuala km 2.5 S/N Col. Centro , Dr.Arroyo, Nuevo Leon C.P. 67900", "telefono": "Vanessa Banda (488 88 99 317)", "normatividad": "americaramirezmata@gmail.com"}, {"id": "CLI-088", "cre": "PL/24004/EXP/ES/2022", "es": "ES14282", "razon": "PITS ABASTECIMIENTO", "rfc": "PAB000405BF4", "islas": "5", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Autopista San Luis Potosi-Rio Verde KM 69+800 lado Izquierdo, Col. El tepetate, C.P .79433, Cerritos, S.L.P.", "telefono": "", "normatividad": "c.armijo@pits.mx"}, {"id": "CLI-089", "cre": "PL/24005/EXP/ES/2022", "es": "ES14283", "razon": "PITS ABASTECIMIENTO", "rfc": "PAB000405BF4", "islas": "5", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Autopista San Luis Potosi-Rio Verde KM 69+800 lado Derecho, Col. El tepetate, C.P .79433, Cerritos, S.L.P.", "telefono": "", "normatividad": "c.armijo@pits.mx"}, {"id": "CLI-090", "cre": "PL/6636/EXP/ES/2015", "es": "3309", "razon": "Raymundo Martinez Garcia", "rfc": "MAGR460204U35", "islas": "3", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Calle Calzada Niños Heroes #22 Col.Centro , Moctezuma,S.L.P C.P 78900", "telefono": "", "normatividad": "tere_ordaz_s@hotmail.com"}, {"id": "CLI-091", "cre": "PL/5906/EXP/ES/2015", "es": "ES2264", "razon": "RICARDO MENDOZA DIEZ", "rfc": "MEDR410827N37", "islas": "2", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera a los Charcos km 1 S/N Col. Clavellina, Charcas, S.L.P. C.P. 78570", "telefono": "", "normatividad": "serviciomendoza2264@hotmail.com"}, {"id": "CLI-092", "cre": "PL/24162/EXP/ES/2022", "es": "14268", "razon": "Servicio Intempo,  SA DE CV", "rfc": "SIN180903FQ1", "islas": "4", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Av. Revolucion #1042 Col. Zona Industrial Benito Juarez C.P. 76120 , Queretaro, QRO.", "telefono": "", "normatividad": "gerenteintempo@gmail.com"}, {"id": "CLI-093", "cre": "PL/12578/EXP/ES/2015", "es": "ES3479", "razon": "Servicio Santa Gertrudis  Villa Juarez", "rfc": "SSG931029DM2", "islas": "3", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carr. V Juarez Cerritos km 11 S/C C.P. 79460 Villa Juarez, S.L.P.", "telefono": "4868615048", "normatividad": "ssgvj@live.com.mx"}, {"id": "CLI-094", "cre": "PL/12592/EXP/ES/2015", "es": "ES9285", "razon": "Servicio Santa Gertrudis Cerritos", "rfc": "SSG931029DM2", "islas": "5", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Boulevard Rafael Nieto Compean Km 1.14 Aurora Pte.,C.P.79447,Cerritos S.L.P.", "telefono": "4868615048", "normatividad": "ssg.cerritos@hotmail.com"}, {"id": "CLI-095", "cre": "PL/3751/EXP/ES/2015", "es": "12132", "razon": "SERVICIOS GASOLINEROS EXPRESS DEL POTOSI SA DE CV", "rfc": "SGE100504UN3", "islas": "3", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Boulevard Manuel Gomez Morin #1396 Col. Granjas la Estrella C.P.78117,San Luis Potosi,S.L.P.", "telefono": "", "normatividad": "operacion@g1.auda.mx"}, {"id": "CLI-096", "cre": "PL/5689/EXP/ES/2015", "es": "8962", "razon": "SUPER ESTACION CUELLAR", "rfc": "SEC0007311U3", "islas": "5", "comercial": "SUPER ESTACION CUELLAR", "grupo": "INDEPENDIENTE", "direccion": "Carr. Ahualulco Charcas KM 2.5 S/N Col. San Salvador  C.P. 78450, Ahualulco, S.L.P.", "telefono": "", "normatividad": "superestacioncuellar@yahoo.com.mx"}, {"id": "CLI-097", "cre": "PL/20286/EXP/ES/2017", "es": "E13416", "razon": "SUPER GAS BAJIO S.A. DE C.V. (rejillas y trampa)", "rfc": "SGB120831V65", "islas": "8 rejillas", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Libramiento Nororiente #6836 Col. Carrizal Grande  C.P.36822,Irapuato Guanajuato", "telefono": "", "normatividad": "es13416@hotmail.com"}, {"id": "CLI-098", "cre": "PL/5327/EXP/ES/2015", "es": "ES9448", "razon": "SUPER GAS MILPILLAS", "rfc": "SGM061030U76", "islas": "trampa y 14 registro", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera Anillo Periferico km 25.5 Col. Centro, C.P.78430, Soledad de Graciano Sanchez, S.L.P", "telefono": "", "normatividad": "es9448@outlook.com"}, {"id": "CLI-099", "cre": "PL/3050/EXP/ES/2015", "es": "ES7693", "razon": "SUPER GAS SAN LUIS MATEHUALA (rejillas y trampa)", "rfc": "SGS090924K27", "islas": "15 rejillas", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Diaz Ordaz #2363 Col. Santa Julia C.P. 36667, Irapuato Guanajuato", "telefono": "", "normatividad": "es.7693@hotmail.com"}, {"id": "CLI-100", "cre": "PL/11627/EXP/ESA/2015", "es": "J01066", "razon": "TERMINAL TERRESTRE POTOSINA SA DE CV", "rfc": "TTP9209041H4", "islas": "1", "comercial": "TTP", "grupo": "INDEPENDIENTE", "direccion": "Av. Benito Juarez #250 Col. Central C.P.78399 San Luis Potosi, S.L.P.", "telefono": "", "normatividad": "oduartevarela_ttp@hotmail.com"}, {"id": "CLI-101", "cre": "PL/22652/EXP/ESA/2019", "es": "S/N", "razon": "TRAMO DEL CENTRO(cada mes rejillas y trampas general una vez)", "rfc": "TCE0202264V3", "islas": "1", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera Matehuala km 7 #17200  Col. Centro, C.P.78430, Soledad de Graciano Sanchez,S.L.P.", "telefono": "4441122204", "normatividad": "hlimon@tramodelcentro.com"}, {"id": "CLI-102", "cre": "PL/11542/EXP/ESA/2015", "es": "J01239", "razon": "TRANSPAIS SAN LUIS, S.A. DE C.V.", "rfc": "TSL010215EF9", "islas": "1", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "SLP, Blvd. San Luis 1277, Providencia, 78390 San Luis Potosí, S.L.P.", "telefono": "", "normatividad": "vera.reyes@transpais.com.mx"}, {"id": "CLI-103", "cre": "PL/11641/EXP/ESA/2015", "es": "J01435", "razon": "TRANSPORTES LAR-MEX SA DE CV", "rfc": "TLM7201085N4", "islas": "1", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera Libre Silao-Guanajuato km 3.1, C.P.36100 , Silao, Guanajuato", "telefono": "", "normatividad": "eric.zavala@larmex.com"}, {"id": "CLI-104", "cre": "PL/11642/EXP/ESA/2015", "es": "J01438", "razon": "TRANSPORTES LAR-MEX SA DE CV", "rfc": "TLM7201085N4", "islas": "1", "comercial": "", "grupo": "INDEPENDIENTE", "direccion": "Carretera a la Pila #300 , C.P.78426, Del. La Pila, S.L.P", "telefono": "", "normatividad": "armando.perez@larmex.com"}, {"id": "CLI-105", "cre": "PL/22218/EXP/ES/2019", "es": "13738", "razon": "Arrendadora Cisnes, S DE RL DE CV", "rfc": "ACI081015UJ4", "islas": "3", "comercial": "Tierra blanca", "grupo": "PETRO", "direccion": "Blvd. Antonio Rocha Cordero 2140, Gral. I. Martínez, 78364 San Luis, S.L.P.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-106", "cre": "PL/22343/EXP/ES/2019", "es": "13989", "razon": "Arrendadora Cisnes, S DE RL DE CV", "rfc": "ACI081015UJ4", "islas": "5", "comercial": "La Ventilla  Villa De reyes", "grupo": "PETRO", "direccion": "Avenida San Felipe Gto km7 600, La Ventilla, Villa de Reyes, San Luis Potosi, CP. 79506", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-107", "cre": "PL/2305/EXP/ES/2015", "es": "11090", "razon": "COMBUSTIBLES LA PURISIMA SA DE CV", "rfc": "CPU050304IM4", "islas": "5", "comercial": "Purisima", "grupo": "PETRO", "direccion": "Carretera San Luis Potosí - Zacatecas 1255, Fracc. Saucito C.P. 78110, San Luis Potosí, S.L.P", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-108", "cre": "PL/3251/EXP/ES/2015", "es": "4963", "razon": "DORADO MOTORS SA DE CV", "rfc": "DMO9603158M6", "islas": "5", "comercial": "Capulines", "grupo": "PETRO", "direccion": "Periférico Poniente 150, Col. La loma, C.P. 78216, San Luis Potosí, S.L.P.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-109", "cre": "PL/20060/EXP/ES/2017", "es": "13373", "razon": "DORADO MOTORS SA DE CV", "rfc": "DMO9603158M6", "islas": "5", "comercial": "Globos", "grupo": "PETRO", "direccion": "Carr. Lagos Leon Km 21 290 1 29 S/N Colonia Jaramillo De Abajo C.P. 47527 Lagos De Moreno, Jalisco", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-110", "cre": "PL/3398/EXP/ES/2015", "es": "2303", "razon": "EMELIA MARIA JUVENTINA GOMEZ AVILA", "rfc": "GOAE400125BV8", "islas": "9", "comercial": "La Posta", "grupo": "PETRO", "direccion": "Km. 10 - 450 Carr. A Zacatecas Col. Jaral De Paisanos C.P. 78116, San Luis Potosi, S.L.P.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-111", "cre": "PL/21602/EXP/ES/2018", "es": "13775", "razon": "ESTACION DE SERVICIO LAS MARIPOSAS SA DE CV", "rfc": "ESM110510CA2", "islas": "4", "comercial": "Las Mariposas", "grupo": "PETRO", "direccion": "Carretera 57 Queretaro-San Luis Potosi Ejido La Pila Y Anexos N.1 C.P. 79540 Zaragoza, San Luis Potosi", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-112", "cre": "PL/3300/EXP/ES/2015", "es": "5190", "razon": "EXPRESS GAS, S.A. DE C.V.", "rfc": "EGA960326K6A", "islas": "8", "comercial": "Express", "grupo": "PETRO", "direccion": "Libramiento Oriente 2055 Col. Juan Sarabia C.P. 78395 San Luis Potosí, S.L.P.", "telefono": "4441654680", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-113", "cre": "PL/19189/EXP/ES/2016", "es": "12966", "razon": "EXPRESS GAS, S.A. DE C.V.", "rfc": "EGA960326K6A", "islas": "8", "comercial": "La granja", "grupo": "PETRO", "direccion": "Carr. 37 San Felipe - Villa de Reyes, San Bartolo de Berrio, San Felipe Gto. CP. 37610", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-114", "cre": "PL/3331/EXP/ES/2015", "es": "6247", "razon": "GASOLINERA DORADO, S.A. DE C.V", "rfc": "GDO000610FA5", "islas": "3", "comercial": "El dorado", "grupo": "PETRO", "direccion": "Capitán Caldera #10, Col. Fuentes del Bosque, San Luis Potosí, S.L.P., C.P. 78200", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-115", "cre": "PL/6798/EXP/ES/2015", "es": "7440", "razon": "GASOLINERA JUAREZ Y COMPAÑIA S.A. DE C.V.", "rfc": "GJU0005023I1", "islas": "3", "comercial": "Tangamanga", "grupo": "PETRO", "direccion": "Av. Salvador Nava Martínez 3200, Cuitlahuac, 78270 San Luis, S.L.P.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-116", "cre": "PL/3238/EXP/ES/2015", "es": "2275", "razon": "GASOLINERA JUAREZ Y COMPAÑIA S.A. DE C.V.", "rfc": "GJU0005023I1", "islas": "8", "comercial": "Shell Juarez", "grupo": "PETRO", "direccion": "Calzada de Guadalupe #1195, Col. San Juan de Guadalupe, San Luis Potosí, S.L.P., C.P. 78340", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-117", "cre": "PL/24542/EXP/ES/2022", "es": "14493", "razon": "GASOLINERA TULA S.A. DE C.V.", "rfc": "GTU010209TF7", "islas": "5", "comercial": "El taller", "grupo": "PETRO", "direccion": "Carr. San Luis – Lagos de Moreno KM 33 160, Villa de Arriaga, San Luis Potosí, 78490", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-118", "cre": "PL/3295/EXP/ES/2015", "es": "2305", "razon": "GASOLINERA TULA S.A. DE C.V.", "rfc": "GTU010209TF7", "islas": "5", "comercial": "Tula tamaulipas", "grupo": "PETRO", "direccion": "Carretera A Tula - Cd. Victoria Km. 38 Col. El Jicote C.P.87900 Tula, Tamaulipas", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-119", "cre": "PL/9212/DIS/OM/2015", "es": "S/N", "razon": "Gasopipas, SA DE CV", "rfc": "GAS060708772", "islas": "recoleccion residuos 1 vez al año", "comercial": "Gasopipas", "grupo": "PETRO", "direccion": "Carretera SLP-Matehuala KM24 Col. Candido Navarro C.P.78432, Soledad de Graciano Sanchez, S.L.P", "telefono": "", "normatividad": "valeria.salazar@grupopetro.com.mx"}, {"id": "CLI-120", "cre": "PL/3441/EXP/ES/2015", "es": "4122", "razon": "INVERSIONES RIO VERDE S.A. DE C.V.", "rfc": "IRS910719DCA", "islas": "9", "comercial": "Rio verde", "grupo": "PETRO", "direccion": "Km. 12 Carretera Rioverde - San Luis Potosí C.P. 79650, Ciudad Fernández, S.L.P", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-121", "cre": "PL/6796/EXP/ES/2015", "es": "7159", "razon": "KOPLA S.A. DE C.V.", "rfc": "KOP940610D11", "islas": "2", "comercial": "La Paz", "grupo": "PETRO", "direccion": "C. Moctezuma # 1090, Tlaxcala Barrio de Tlaxcala, 78030 San Luis, S.L.P.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-122", "cre": "PL/3409/EXP/ES/2015", "es": "5436", "razon": "MULSIERVICIOS LA CENTRAL 57 S.A. DE C.V. de norte a sur", "rfc": "MCC080519KK0", "islas": "10", "comercial": "La estancia", "grupo": "PETRO", "direccion": "Carretera 57 KM. 135+150, Villa de Guadalupe, C.P. 78850, San Luis Potosí", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-123", "cre": "PL/3395/EXP/ES/2015", "es": "3812", "razon": "MULSIERVICIOS LA CENTRAL 57 S.A. DE C.V. de sur a norte", "rfc": "MCC080519KK0", "islas": "7", "comercial": "Villa de Guadalupe", "grupo": "PETRO", "direccion": "Carretera 57 KM. 135+150, Villa de Guadalupe, C.P. 78850, San Luis Potosí", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-124", "cre": "PL/3344/EXP/ES/2015", "es": "5970", "razon": "MULTISERVICIOS TULA 2000 S.A. DE C.V.", "rfc": "MTD991108EG8", "islas": "6", "comercial": "Tula 2000", "grupo": "PETRO", "direccion": "Km. 38.4 Carretera A Tula - Cd. Victoria, Col. El Jicote, C.P. 87900, Tula, Tamps.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-125", "cre": "PL/8802/DIS/OM/2015", "es": "S/N", "razon": "Petro Industrial, SA DE CV", "rfc": "PIN960315R16", "islas": "recoleccion residuos 1 vez al año", "comercial": "Pinsa", "grupo": "PETRO", "direccion": "Carretera a Zacatecas KM 10.450 S/N Col. Jaral de Paisanos C.P.78116, San Luis Potosi, S.L.P", "telefono": "", "normatividad": "valeria.salazar@grupopetro.com.mx"}, {"id": "CLI-126", "cre": "PL/10867/EXP/ES/2015", "es": "11578", "razon": "SERVICIO SHALON, S.A. DE C.V.", "rfc": "SSH020520BS9", "islas": "9", "comercial": "El Parque", "grupo": "PETRO", "direccion": "Carr. Querétaro – S.L.P. Km. 30, Santa Rosa Jáuregui, Querétaro, C.P. 76223", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-127", "cre": "PL/1069/EXP/ES/2015", "es": "8969", "razon": "SERVICIO SHALON, S.A. DE C.V.", "rfc": "SSH020520BS9", "islas": "7", "comercial": "Españita", "grupo": "PETRO", "direccion": "Carretera Mexico - Piedras Negras Km. 42, C.P. 37980, San Jose De Iturbide, Gto.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-128", "cre": "PL/2658/EXP/ES/2015", "es": "10305", "razon": "SUPER ESTACION MEXQUITIC S.A. DE C.V.", "rfc": "SEM080423M82", "islas": "4", "comercial": "Mexquitic", "grupo": "PETRO", "direccion": "Carr. San Luis - Zacatecas, No. 207, Km. 30+240 Rincon del Porvenir, 78470 Mexquitic de Carmona, S.L.P.", "telefono": "", "normatividad": "maria.dominguez@gasomaxgp.com.mx"}, {"id": "CLI-129", "cre": "PL/4389EXP/ES/2015", "es": "6867", "razon": "ULTRA SERVICIO COLINAS, S.A. DE C.V.", "rfc": "USC010813GH5", "islas": "", "comercial": "SAN LUIS POTOSI", "grupo": "", "direccion": "MANUEL JOSE OTHON, COLINAS DEL PARQUE, 309, S,L,P, SL,P CP. 78294", "telefono": "", "normatividad": ""}, {"id": "CLI-130", "cre": "", "es": "", "razon": "", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "", "telefono": "", "normatividad": ""}, {"id": "CLI-131", "cre": "", "es": "", "razon": "EDGAR OZIEL PIÑA RAMIREZ", "rfc": "PIRE9212217K93", "islas": "", "comercial": "", "grupo": "", "direccion": "", "telefono": "", "normatividad": ""}, {"id": "CLI-132", "cre": "PL/1047/EXP/ES/2015", "es": "6803", "razon": "COMBUSTIBLE Y LUBRICANTES OJUELOS, S.A. DE C.V.", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "CARR. A OCAMPO-LEON KM 1", "telefono": "", "normatividad": ""}, {"id": "CLI-133", "cre": "PL/25563/EXP/ES/2024", "es": "14598", "razon": "Grupo Servicios Ramirez Perales", "rfc": "GSR0304239H5", "islas": "", "comercial": "DR ARROYO", "grupo": "", "direccion": "Carretera. NACIONAL 11 KM.1+200 Doctor Arroyo MIER Y NORIEGA", "telefono": "", "normatividad": ""}, {"id": "CLI-134", "cre": "PL/7108/EXP/ES/2015", "es": "4904", "razon": "Grupo de Servicios Jateño SA de CV", "rfc": "GSJ981217SX6", "islas": "6", "comercial": "JATEÑO GLORIETA", "grupo": "COMBURED", "direccion": "Carretera Matehuala Cedral No.902 , Col. Centro C.P.78700, Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-135", "cre": "PL/7112/EXP/ES/2015", "es": "9450", "razon": "Jateño 57  SA DE CV", "rfc": "JCS060523L47", "islas": "4", "comercial": "", "grupo": "COMBURED", "direccion": "Carr. 57 KM 1.410 S/N Col. Centro C.P.78700 Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-136", "cre": "PL/7115/EXP/ES/2015", "es": "10612", "razon": "JATEÑO EN LA ESCONDIDA SA DE CV", "rfc": "JES061012DR4", "islas": "2", "comercial": "", "grupo": "COMBURED", "direccion": "Alfonso Martinez Dominguez #10 Col. El Realito(La Parrita) C.P.67944 , Aramberri, Nuevo Leon", "telefono": "", "normatividad": ""}, {"id": "CLI-137", "cre": "PL/7113/EXP/ES/2015", "es": "7528", "razon": "JATEÑO ORIENTE SA DE CV", "rfc": "JOR011024QA2", "islas": "3", "comercial": "", "grupo": "COMBURED", "direccion": "Prolongacion Matamoros #1101 Col. Republica C.P.78740, Matehuala, S.L.P.", "telefono": "", "normatividad": ""}, {"id": "CLI-138", "cre": "PL/25452/EXP/ES/2023", "es": "14056", "razon": "JATEÑO EN ESTACION CATORCE, S.A. DE C.V.", "rfc": "JEC061012CA4", "islas": "", "comercial": "La chona", "grupo": "COMBURED", "direccion": "Constitucion la Asencion  C.P.67950, La ascencion Nuevo Leon Mexico", "telefono": "", "normatividad": ""}, {"id": "CLI-139", "cre": "PL/22872/EXP/ES/2019", "es": "", "razon": "REMOT, S.A. DE C.V.", "rfc": "SEB971217KRA", "islas": "", "comercial": "RIO VERDE", "grupo": "", "direccion": "CARR. San Luis-Rio verde valles km271.9", "telefono": "", "normatividad": ""}, {"id": "CLI-140", "cre": "PL/5906/EXP/ES/2015", "es": "2264", "razon": "RICARDO MENDOZA DIEZ", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "CARRETERA A LOS CHARCOS KM 1", "telefono": "", "normatividad": ""}, {"id": "CLI-141", "cre": "PL/22652/EXP/ESA/2019", "es": "", "razon": "TRAMO DEL CENTRO", "rfc": "TECE0202264V3", "islas": "", "comercial": "", "grupo": "", "direccion": "CARR A MATEHUELA KM 7", "telefono": "", "normatividad": ""}, {"id": "CLI-142", "cre": "PL/26092/EXP/ES/2024", "es": "", "razon": "PETROLEOS DE ARISTA", "rfc": "", "islas": "", "comercial": "VILLA DE ARISTA", "grupo": "", "direccion": "BENITO JUAREZ 103", "telefono": "", "normatividad": ""}, {"id": "CLI-143", "cre": "", "es": "", "razon": "EUROKING", "rfc": "EUR170922SC0", "islas": "", "comercial": "", "grupo": "", "direccion": "AV DR MANUEL NAVA", "telefono": "", "normatividad": ""}, {"id": "CLI-144", "cre": "", "es": "", "razon": "KOONKAK SOLARPOWER, S.A.P.I. DE C.V..", "rfc": "KSO160531540", "islas": "", "comercial": "", "grupo": "", "direccion": "AV. SALVADOR NAVA MARTINEZ", "telefono": "", "normatividad": ""}, {"id": "CLI-145", "cre": "", "es": "", "razon": "ENERGIA MABIENTAL VEHICULAR, S.A.P.I. DE C.V.", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "CARR. MEXICO- PIEDRAS NEGRAS", "telefono": "", "normatividad": ""}, {"id": "CLI-146", "cre": "", "es": "", "razon": "A Y B EUROSERVICIOS", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "", "telefono": "", "normatividad": ""}, {"id": "CLI-147", "cre": "CNE/PL/345/EXPE/ES/2025", "es": "", "razon": "DISTRIBUIDORA GVR DEL CENTRO, S.A. DE C.V.", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "ANILLO PERIFERICO MANUEL GOMEZ MORIN", "telefono": "", "normatividad": ""}, {"id": "CLI-148", "cre": "PL/6802/EXP/ES/2015", "es": "14261", "razon": "GASOLINERA PERISUR, S.A. DE C.V.", "rfc": "GPE9101118G6", "islas": "", "comercial": "", "grupo": "", "direccion": "", "telefono": "", "normatividad": ""}, {"id": "CLI-149", "cre": "", "es": "", "razon": "Talleres y refacciones monterey, s.a. de c.v.", "rfc": "TRM880504E29", "islas": "", "comercial": "", "grupo": "", "direccion": "", "telefono": "", "normatividad": ""}, {"id": "CLI-150", "cre": "", "es": "", "razon": "AUTOS COREANOS DE GUADALAJARA, S.A. DE C.V.", "rfc": "ACG140303QG1", "islas": "", "comercial": "", "grupo": "", "direccion": "EJE 104,10, ZONA INDUSTRIAL, SOLEDAD DE GRACIANO SANCHEZ, SLP CP. 78935", "telefono": "", "normatividad": ""}, {"id": "CLI-151", "cre": "", "es": "", "razon": "RAMON CANTU LUNA", "rfc": "", "islas": "", "comercial": "", "grupo": "", "direccion": "Av Industrias 1456, 1456-B, Col Esmeralda, San Luis Potosi, S,L,P.", "telefono": "", "normatividad": ""}, {"id": "CLI-152", "cre": "PL/4396/EXP/ES/2015", "es": "4116", "razon": "ULTRA SERVICIO LOMAS, S.A. DE C.V.", "rfc": "USL93077122X1", "islas": "", "comercial": "S.L.P", "grupo": "", "direccion": "Cordillera de los alpes, 1000, Col. Villas del Pedregal, San Luis Potosi, CP. 78218", "telefono": "", "normatividad": ""}, {"id": "CLI-153", "cre": "PL/10256/EXP/ES/2015", "es": "10031", "razon": "ENERGITICOS DEL PUERTO RAYON S. DE .R.L DE C.V.", "rfc": "", "islas": "", "comercial": "S.L.P", "grupo": "", "direccion": "AV. Miguel Hidalgo, 17, Col. Centro, Rayon, SLP, CP79740", "telefono": "", "normatividad": ""}];
+
+    let fotoBase64Actual = "";
+    const STORAGE_HIST = "jc_poliserv_bitacoras_v1";
+    const STORAGE_PEND = "jc_poliserv_pendientes_v1";
+    const STORAGE_URL  = "jc_poliserv_script_url_v1";
+
+    function poblarSelectorClientes(lista) {
+      const sel = document.getElementById("selector_cliente");
+      const actual = sel.value;
+      sel.innerHTML = '<option value="">-- Selecciona un cliente o estación (' + lista.length + ' disponibles) --</option>';
+      lista.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        const esTxt = c.es ? "E.S. " + c.es : "Sin No. E.S.";
+        const comTxt = c.comercial ? " | " + c.comercial : "";
+        opt.textContent = `[${c.id}] ${esTxt} — ${c.razon || "Sin razón social"}${comTxt}`;
+        sel.appendChild(opt);
+      });
+      if (actual) sel.value = actual;
+    }
+
+    function filtrarClientes() {
+      const q = document.getElementById("buscador_cliente").value.trim().toLowerCase();
+      if (!q) {
+        poblarSelectorClientes(CLIENTES_VIGENTES);
+        return;
+      }
+      const filtrados = CLIENTES_VIGENTES.filter(c => {
+        const texto = [c.id, c.cre, c.es, c.razon, c.rfc, c.comercial, c.grupo, c.direccion].join(" ").toLowerCase();
+        return texto.includes(q);
+      });
+      poblarSelectorClientes(filtrados);
+      if (filtrados.length === 1) {
+        document.getElementById("selector_cliente").value = filtrados[0].id;
+        aplicarClienteSeleccionado();
+      }
+    }
+
+    function aplicarClienteSeleccionado() {
+      const id = document.getElementById("selector_cliente").value;
+      const c = CLIENTES_VIGENTES.find(item => item.id === id);
+      if (!c) return;
+      document.getElementById("no_es").value = c.es ? (String(c.es).startsWith("ES") ? c.es : "ES. " + c.es) : "";
+      document.getElementById("permiso_cre").value = c.cre || "";
+      document.getElementById("razon_social").value = c.razon || "";
+      document.getElementById("rfc").value = c.rfc || "";
+      document.getElementById("domicilio").value = c.direccion || "";
+      if (c.telefono) document.getElementById("telefonos").value = c.telefono;
+    }
+
+    function agregarFilaConcepto() {
+      const tbody = document.querySelector("#tablaConceptos tbody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="conc-input" value="OTROS" /></td>
+        <td><input type="text" class="cant-input" placeholder="Cantidad" /></td>
+        <td><input type="text" class="obs-input" placeholder="Observaciones" /></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function initCanvas(id) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext("2d");
+      let dibujando = false;
+
+      function ajustarResolucion() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const snapshot = canvas.toDataURL();
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#0f172a";
+          if (!canvas.dataset.empty) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            img.src = snapshot;
+          }
+        }
+      }
+      canvas.dataset.empty = "1";
+      ajustarResolucion();
+      window.addEventListener("resize", ajustarResolucion);
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function start(e) {
+        e.preventDefault();
+        dibujando = true;
+        canvas.dataset.empty = "0";
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function move(e) {
+        if (!dibujando) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function stop() {
+        dibujando = false;
+      }
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", stop);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", stop);
+    }
+
+    function limpiarFirma(id) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.dataset.empty = "1";
+    }
+
+    function firmaData(id) {
+      const canvas = document.getElementById(id);
+      return canvas.dataset.empty === "1" ? "" : canvas.toDataURL("image/png");
+    }
+
+    function previsualizarFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        fotoBase64Actual = e.target.result;
+        const img = document.getElementById("previewFotoImg");
+        img.src = fotoBase64Actual;
+        document.getElementById("previewFotoBox").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function mostrarToast(msg, tipo = "ok") {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.className = "toast " + tipo;
+    }
+
+    function actualizarEstadoRed() {
+      const badge = document.getElementById("connStatus");
+      if (navigator.onLine) {
+        badge.textContent = "En línea";
+        badge.style.background = "#166534";
+      } else {
+        badge.textContent = "Sin conexión (Offline)";
+        badge.style.background = "#991b1b";
+      }
+      const pend = JSON.parse(localStorage.getItem(STORAGE_PEND) || "[]");
+      document.getElementById("pendingBadge").textContent = "Pendientes: " + pend.length;
+    }
+
+    function construirPayload() {
+      const filas = Array.from(document.querySelectorAll("#tablaConceptos tbody tr"));
+      const resumenConceptos = filas.map(tr => {
+        const conc = tr.querySelector("strong")?.textContent || tr.querySelector(".conc-input")?.value || "CONCEPTO";
+        const cant = tr.querySelector(".cant-input")?.value?.trim() || "";
+        const obs  = tr.querySelector(".obs-input")?.value?.trim() || "";
+        return (cant || obs) ? `${conc}: ${cant} (${obs})` : "";
+      }).filter(Boolean).join(" | ");
+
+      return {
+        folio: document.getElementById("folio").value.trim(),
+        fecha: document.getElementById("fecha").value.trim(),
+        clave_pemex: document.getElementById("clave_pemex").value.trim(),
+        m: document.getElementById("m_val").value.trim(),
+        c: document.getElementById("c_val").value.trim(),
+        f: document.getElementById("f_val").value.trim(),
+        no_es: document.getElementById("no_es").value.trim(),
+        permiso_cre: document.getElementById("permiso_cre").value.trim(),
+        razon_social: document.getElementById("razon_social").value.trim(),
+        domicilio: document.getElementById("domicilio").value.trim(),
+        ciudad: document.getElementById("ciudad").value.trim(),
+        telefonos: document.getElementById("telefonos").value.trim(),
+        rfc: document.getElementById("rfc").value.trim(),
+        persona_responsable: document.getElementById("persona_responsable").value.trim(),
+        cargo: document.getElementById("cargo").value.trim(),
+        conceptos_resumen: resumenConceptos,
+        observaciones: document.getElementById("observaciones_generales").value.trim(),
+        foto_base64: fotoBase64Actual,
+        firma_base64: firmaData("sigCliente") || firmaData("sigPoliserv"),
+        firma_poliserv_base64: firmaData("sigPoliserv"),
+        firma_reverso_base64: firmaData("sigReverso"),
+        estatus: "Completado",
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    async function enviarAGoogleSheets(payload) {
+      const urlInput = document.getElementById("apps_script_url").value.trim();
+      if (urlInput) localStorage.setItem(STORAGE_URL, urlInput);
+      const url = urlInput || localStorage.getItem(STORAGE_URL) || "";
+
+      if (!url) {
+        return { ok: false, motivo: "Sin URL de Apps Script configurada" };
+      }
+
+      if (!navigator.onLine) {
+        return { ok: false, motivo: "Sin conexión a internet" };
+      }
+
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return { ok: true };
+    }
+
+    async function guardarBitacora() {
+      const payload = construirPayload();
+      const hist = JSON.parse(localStorage.getItem(STORAGE_HIST) || "[]");
+      const pend = JSON.parse(localStorage.getItem(STORAGE_PEND) || "[]");
+
+      const res = await enviarAGoogleSheets(payload);
+      payload.enviado = res.ok;
+
+      hist.unshift(payload);
+      localStorage.setItem(STORAGE_HIST, JSON.stringify(hist));
+
+      if (!res.ok) {
+        pend.push(payload);
+        localStorage.setItem(STORAGE_PEND, JSON.stringify(pend));
+        mostrarToast("Guardado en el dispositivo (" + res.motivo + "). Quedó en cola pendiente.", "warn");
+      } else {
+        mostrarToast("Bitácora guardada localmente y enviada a Google Sheets.", "ok");
+      }
+
+      actualizarEstadoRed();
+      renderHistorial();
+    }
+
+    async function sincronizarPendientes() {
+      const urlInput = document.getElementById("apps_script_url").value.trim();
+      if (urlInput) localStorage.setItem(STORAGE_URL, urlInput);
+      const url = urlInput || localStorage.getItem(STORAGE_URL) || "";
+
+      if (!url) {
+        mostrarToast("Ingresa primero la URL de tu Google Apps Script.", "warn");
+        return;
+      }
+      if (!navigator.onLine) {
+        mostrarToast("No hay conexión a internet en este momento.", "warn");
+        return;
+      }
+
+      let pend = JSON.parse(localStorage.getItem(STORAGE_PEND) || "[]");
+      let hist = JSON.parse(localStorage.getItem(STORAGE_HIST) || "[]");
+      if (!pend.length) {
+        mostrarToast("No hay registros pendientes por sincronizar.", "ok");
+        return;
+      }
+
+      const restantes = [];
+      let enviados = 0;
+      for (const item of pend) {
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+          enviados++;
+          hist = hist.map(h => h.timestamp === item.timestamp ? { ...h, enviado: true } : h);
+        } catch (e) {
+          restantes.push(item);
+        }
+      }
+
+      localStorage.setItem(STORAGE_PEND, JSON.stringify(restantes));
+      localStorage.setItem(STORAGE_HIST, JSON.stringify(hist));
+      actualizarEstadoRed();
+      renderHistorial();
+      mostrarToast("Sincronización finalizada. Registros enviados: " + enviados, "ok");
+    }
+
+    function renderHistorial() {
+      const tbody = document.querySelector("#histTable tbody");
+      const hist = JSON.parse(localStorage.getItem(STORAGE_HIST) || "[]");
+      tbody.innerHTML = hist.map(r => `
+        <tr>
+          <td>${r.folio || ""}</td>
+          <td>${r.fecha || ""}</td>
+          <td>${r.no_es || ""}</td>
+          <td>${r.razon_social || ""}</td>
+          <td>${r.enviado ? "Enviado a Sheets" : "Pendiente / Local"}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="5" style="text-align:center;">Sin registros guardados aún.</td></tr>';
+    }
+
+    function exportarCSV() {
+      const hist = JSON.parse(localStorage.getItem(STORAGE_HIST) || "[]");
+      if (!hist.length) {
+        mostrarToast("No hay registros para exportar.", "warn");
+        return;
+      }
+      const headers = ["folio", "fecha", "clave_pemex", "no_es", "permiso_cre", "razon_social", "rfc", "domicilio", "persona_responsable", "cargo", "conceptos_resumen", "observaciones", "enviado"];
+      const lines = [headers.join(",")];
+      hist.forEach(row => {
+        const vals = headers.map(h => '"' + String(row[h] || "").replace(/"/g, '""') + '"');
+        lines.push(vals.join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "bitacoras_jc_poliserv.csv";
+      link.click();
+    }
+
+    function limpiarFormulario() {
+      document.querySelectorAll("#tablaConceptos input").forEach(inp => inp.value = "");
+      document.getElementById("observaciones_generales").value = "";
+      document.getElementById("foto_evidencia").value = "";
+      fotoBase64Actual = "";
+      document.getElementById("previewFotoBox").classList.add("hidden");
+      limpiarFirma("sigPoliserv");
+      limpiarFirma("sigCliente");
+      limpiarFirma("sigReverso");
+    }
+
+    function switchTab(tabId, btn) {
+      document.getElementById("formTab").classList.toggle("hidden", tabId !== "formTab");
+      document.getElementById("histTab").classList.toggle("hidden", tabId !== "histTab");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderHistorial();
+    }
+
+    window.addEventListener("online", () => {
+      actualizarEstadoRed();
+      sincronizarPendientes();
+    });
+    window.addEventListener("offline", actualizarEstadoRed);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      poblarSelectorClientes(CLIENTES_VIGENTES);
+      initCanvas("sigPoliserv");
+      initCanvas("sigCliente");
+      initCanvas("sigReverso");
+      const savedUrl = localStorage.getItem(STORAGE_URL);
+      if (savedUrl) document.getElementById("apps_script_url").value = savedUrl;
+      actualizarEstadoRed();
+      renderHistorial();
+    });
+  </script>
+</body>
+</html>
